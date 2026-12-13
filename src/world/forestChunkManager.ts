@@ -50,4 +50,10 @@ export class ForestChunkManager {
     scene.add( this.rootGroup );
     this.rebuildAroundCameraZ( 0 );
   }
+
+  /** Re-seeds and regenerates all active forest chunks around the current camera Z coordinate. */
+  public setSeed ( nextSeed: SeedContext, currentCameraZ: number ) : void {
+    this.seedContext = nextSeed;
+    this.rebuildAroundCameraZ( currentCameraZ );
+  }
 }

@@ -45,3 +45,20 @@ export function getTerrainHeight ( seedContext: SeedContext, worldX: number, wor
 
   return ( broadHills + snowDrifts ) * corridorFlatten + ridgeBoost;
 }
+
+
+/**
+ * Estimates the terrain surface slope magnitude in [0, 1+] via finite differences,
+ * used to tint steeper ridges with exposed slate rock versus snow-covered slopes.
+ */
+export function getTerrainSlope ( seedContext: SeedContext, worldX: number, worldZ: number ) : number {
+  const eps = 1.25;
+  const hL = getTerrainHeight( seedContext, worldX - eps, worldZ );
+  const hR = getTerrainHeight( seedContext, worldX + eps, worldZ );
+  const hD = getTerrainHeight( seedContext, worldX, worldZ - eps );
+  const hU = getTerrainHeight( seedContext, worldX, worldZ + eps );
+
+  const dx = ( hR - hL ) / ( 2 * eps );
+  const dz = ( hU - hD ) / ( 2 * eps );
+  return Math.sqrt( dx * dx + dz * dz );
+}

@@ -86,6 +86,11 @@ export class ForestChunkManager {
     };
   }
 
+  private rebuildAroundCameraZ ( cameraZ: number ) : void {
+    const baseChunkIdx = Math.floor( cameraZ / CHUNK_DEPTH ) + 1;
+    for ( let i = 0; i < this.slots.length; i += 1 ) this.populateSlot( this.slots[ i ], baseChunkIdx - i );
+  }
+
   public constructor ( scene: THREE.Scene, private readonly assets: ForestAssetLibrary, initialSeed: SeedContext, maxAnisotropy: number ) {
     this.seedContext = initialSeed;
     this.snowBumpTexture = createSnowMicroReliefTexture( maxAnisotropy );

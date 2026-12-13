@@ -32,6 +32,60 @@ export class ForestChunkManager {
   private readonly slots: ForestChunkSlot[] = [];
   private seedContext: SeedContext;
 
+  private createChunkSlot ( slotIdx: number ) : ForestChunkSlot {
+    const group = new THREE.Group();
+    const terrainGeometry = createTerrainChunkGeometry();
+    const terrainMesh = new THREE.Mesh( terrainGeometry, this.terrainMaterial );
+    terrainMesh.receiveShadow = true;
+    terrainMesh.castShadow = false;
+    group.add( terrainMesh );
+
+    const trunkMeshes: THREE.InstancedMesh[] = [];
+    const foliageMeshes: THREE.InstancedMesh[] = [];
+    const snowCapMeshes: THREE.InstancedMesh[] = [];
+
+    for ( let v = 0; v < TREE_VARIANT_COUNT; v += 1 ) {
+      const variant = this.assets.treeVariants[ v ];
+
+      const trunks = new THREE.InstancedMesh( variant.trunk, this.assets.trunkMaterial, MAX_TREES_PER_VARIANT_PER_CHUNK );
+      trunks.castShadow = true;
+      trunks.receiveShadow = true;
+      trunks.frustumCulled = false;
+
+      const foliage = new THREE.InstancedMesh( variant.foliage, this.assets.foliageMaterial, MAX_TREES_PER_VARIANT_PER_CHUNK );
+      foliage.castShadow = true;
+      foliage.receiveShadow = true;
+      foliage.frustumCulled = false;
+
+      const snowCaps = new THREE.InstancedMesh( variant.snowCap, this.assets.snowCapMaterial, MAX_TREES_PER_VARIANT_PER_CHUNK );
+      snowCaps.castShadow = false;
+      snowCaps.receiveShadow = true;
+      snowCaps.frustumCulled = false;
+
+      group.add( trunks, foliage, snowCaps );
+      trunkMeshes.push( trunks );
+      foliageMeshes.push( foliage );
+      snowCapMeshes.push( snowCaps );
+    }
+
+    const boulderBodyMesh = new THREE.InstancedMesh( this.assets.boulderBody, this.assets.boulderMaterial, MAX_BOULDERS_PER_CHUNK );
+    boulderBodyMesh.castShadow = true;
+    boulderBodyMesh.receiveShadow = true;
+    boulderBodyMesh.frustumCulled = false;
+
+    const boulderSnowMesh = new THREE.InstancedMesh( this.assets.boulderSnow, this.assets.snowCapMaterial, MAX_BOULDERS_PER_CHUNK );
+    boulderSnowMesh.castShadow = false;
+    boulderSnowMesh.receiveShadow = true;
+    boulderSnowMesh.frustumCulled = false;
+
+    group.add( boulderBodyMesh, boulderSnowMesh );
+
+    return {
+      chunkIndexZ: 1 - slotIdx, group, terrainMesh, terrainGeometry, trunkMeshes,
+      foliageMeshes, snowCapMeshes, boulderBodyMesh, boulderSnowMesh
+    };
+  }
+
   public constructor ( scene: THREE.Scene, private readonly assets: ForestAssetLibrary, initialSeed: SeedContext, maxAnisotropy: number ) {
     this.seedContext = initialSeed;
     this.snowBumpTexture = createSnowMicroReliefTexture( maxAnisotropy );

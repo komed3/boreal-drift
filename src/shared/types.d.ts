@@ -1,0 +1,72 @@
+export interface SeedContext {
+  readonly rawSeed: string;
+  readonly numericSeed: number;
+  readonly noiseOffsetX: number;
+  readonly noiseOffsetZ: number;
+}
+
+export interface TreePlacement {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly scale: number;
+  readonly rotationY: number;
+  readonly leanX: number;
+  readonly leanZ: number;
+  readonly variantIndex: number;
+  readonly tintFactor: number;
+}
+
+export interface BoulderPlacement {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly scaleX: number;
+  readonly scaleY: number;
+  readonly scaleZ: number;
+  readonly rotationY: number;
+  readonly rotationZ: number;
+}
+
+export interface ChunkScatterData {
+  readonly trees: readonly TreePlacement[];
+  readonly boulders: readonly BoulderPlacement[];
+}
+
+export interface RgbTuple {
+  readonly r: number;
+  readonly g: number;
+  readonly b: number;
+}
+
+export interface CelestialPalette {
+  /** Normalized cycle phase in [0, 1): 0 = midnight, 0.25 = dawn, 0.5 = noon, 0.75 = dusk. */
+  readonly phase: number;
+  /** Sun elevation angle in radians (-PI/2 to +PI/2). */
+  readonly sunElevation: number;
+  /** Normalized directional light vector (sun by day, moon by night). */
+  readonly keyLightDirection: readonly [ number, number, number ];
+  readonly keyLightColor: RgbTuple;
+  readonly keyLightIntensity: number;
+  readonly hemiSkyColor: RgbTuple;
+  readonly hemiGroundColor: RgbTuple;
+  readonly hemiIntensity: number;
+  readonly environmentIntensity: number;
+  readonly skyZenithColor: RgbTuple;
+  readonly skyHorizonColor: RgbTuple;
+  readonly fogColor: RgbTuple;
+  readonly fogDensity: number;
+  /** Aurora visibility factor in [0, 1], peaking smoothly during deep night. */
+  readonly auroraStrength: number;
+  /** Starfield opacity factor in [0, 1]. */
+  readonly starStrength: number;
+  /** Ambient snowflake brightness multiplier in [0, 1]. */
+  readonly snowBrightness: number;
+  /** Sun/moon disc glow tint used in the sky dome shader. */
+  readonly celestialGlowColor: RgbTuple;
+}
+
+export interface NormalizedPointer {
+  readonly x: number;
+  readonly y: number;
+}

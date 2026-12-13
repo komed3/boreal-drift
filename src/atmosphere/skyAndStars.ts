@@ -40,3 +40,23 @@ const SKY_FRAGMENT_SHADER = `
     gl_FragColor = vec4( skyColor, 1.0 );
   }
 `;
+
+const STAR_VERTEX_SHADER = `
+  attribute float aSize;
+  attribute float aPhase;
+
+  uniform float uTime;
+  uniform float uStarStrength;
+  uniform float uPixelRatio;
+
+  varying float vAlpha;
+
+  void main () {
+    vec4 mvPosition = modelViewMatrix * vec4( position, 1.0 );
+    float twinkle = 0.72 + 0.28 * sin( uTime * 1.45 + aPhase );
+    vAlpha = uStarStrength * twinkle;
+
+    gl_PointSize = aSize * uPixelRatio;
+    gl_Position = projectionMatrix * mvPosition;
+  }
+`;

@@ -22,6 +22,7 @@ export function hashSeedString ( seed: string ) : number {
 export function hashGridCell ( seed: number, cellX: number, cellZ: number ) : number {
   let h = ( seed ^ Math.imul( cellX | 0, 374761393 ) ^ Math.imul( cellZ | 0, 668265263 ) ) >>> 0;
   h = Math.imul( h ^ ( h >>> 13 ), 1274126177 ) >>> 0;
+
   return ( h ^ ( h >>> 16 ) ) >>> 0;
 }
 
@@ -37,6 +38,7 @@ export function createMulberry32 ( initialSeed: number ) : () => number {
     state = ( state + 0x6d2b79f5 ) >>> 0;
     let t = Math.imul( state ^ ( state >>> 15 ), 1 | state );
     t = ( t + Math.imul( t ^ ( t >>> 7 ), 61 | t ) ) ^ t;
+
     return ( ( t ^ ( t >>> 14 ) ) >>> 0 ) / 4294967296;
   };
 }
@@ -51,6 +53,16 @@ export function createSeedContext ( rawSeed: string ) : SeedContext {
     rawSeed: rawSeed.trim() || 'boreal-01',
     numericSeed,
     noiseOffsetX: ( rng() - 0.5 ) * 2000,
-    noiseOffsetZ: ( rng() - 0.5 ) * 2000,
+    noiseOffsetZ: ( rng() - 0.5 ) * 2000
   };
+}
+
+
+/** Produces a short, memorable alphanumeric winter seed code. */
+export function generateRandomSeedString () : string {
+  const prefixes = [ 'frost', 'boreal', 'taiga', 'polar', 'pine', 'glacier', 'drift', 'aurora' ];
+  const prefix = prefixes[ Math.floor( Math.random() * prefixes.length ) ] ?? 'boreal';
+  const suffix = Math.floor( 100 + Math.random() * 900 );
+
+  return `${ prefix }-${ suffix }`;
 }

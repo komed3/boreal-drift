@@ -128,4 +128,10 @@ export class SnowfallParticles {
   public setPixelRatio ( pixelRatio: number ) : void {
     this.material.uniforms.uPixelRatio.value = pixelRatio;
   }
+
+  public dispose () : void {
+    this.geometry.dispose();
+    this.material.dispose();
+    this.points.removeFromParent();
+  }
 }

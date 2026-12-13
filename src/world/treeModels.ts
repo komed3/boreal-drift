@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 import { createMulberry32 } from '../math/prng';
-import { TreeVariantGeometries } from '../shared/types';
+import { ForestAssetLibrary, TreeVariantGeometries } from '../shared/types';
 
 
 /**
@@ -121,4 +121,37 @@ function buildBoulderGeometries () : { body: THREE.BufferGeometry; snow: THREE.B
 
   snow.computeVertexNormals();
   return { body, snow };
+}
+
+
+/** Creates all shared procedural geometries and calibrated PBR materials for the winter forest. */
+export function createForestAssetLibrary () : ForestAssetLibrary {
+  const treeVariants: TreeVariantGeometries[] = [
+    buildConiferVariant( 11, 1.0, 1.0 ), buildConiferVariant( 29, 1.22, 0.86 ),
+    buildConiferVariant( 47, 0.88, 1.16 ),
+  ];
+
+  const boulder = buildBoulderGeometries();
+
+  // Calibrated PBR roughness contrast >= 0.25 between bark (0.94), pine (0.78), and snow (0.38)
+  const trunkMaterial = new THREE.MeshStandardMaterial( { color: 0x423026, roughness: 0.94, metalness: 0.0, flatShading: true } );
+  const foliageMaterial = new THREE.MeshStandardMaterial( { color: 0xffffff, roughness: 0.78, metalness: 0.02, flatShading: true } );
+  const snowCapMaterial = new THREE.MeshStandardMaterial( { color: 0xf0f6ff, roughness: 0.38, metalness: 0.05, flatShading: true } );
+  const boulderMaterial = new THREE.MeshStandardMaterial( { color: 0x5c687a, roughness: 0.88, metalness: 0.04, flatShading: true } );
+
+  const dispose = (): void => {
+    treeVariants.forEach( ( { trunk, foliage, snowCap } ) => { trunk.dispose(), foliage.dispose(), snowCap.dispose() } );
+
+    boulder.body.dispose();
+    boulder.snow.dispose();
+    trunkMaterial.dispose();
+    foliageMaterial.dispose();
+    snowCapMaterial.dispose();
+    boulderMaterial.dispose();
+  };
+
+  return {
+    treeVariants, boulderBody: boulder.body, boulderSnow: boulder.snow, trunkMaterial,
+    foliageMaterial, snowCapMaterial, boulderMaterial, dispose
+  };
 }

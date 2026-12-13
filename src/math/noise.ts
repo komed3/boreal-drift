@@ -53,3 +53,16 @@ export function fbm2D ( seed: number, x: number, z: number, octaves: number = 4,
 
   return normalizer > 0 ? total / normalizer : 0;
 }
+
+
+/** Ridged multifractal noise used to sculpt distant alpine ridges framing the forest valley. */
+export function ridgedNoise2D ( seed: number, x: number, z: number, octaves: number = 3 ) : number {
+  let amplitude = 0.5, frequency = 1.0, total = 0, normalizer = 0;
+
+  for ( let i = 0; i < octaves; i += 1 ) {
+    const sample = 1 - Math.abs( gradientNoise2D( seed + i * 1997, x * frequency, z * frequency ) );
+    total += sample * sample * amplitude, normalizer += amplitude, amplitude *= 0.5, frequency *= 2.1;
+  }
+
+  return normalizer > 0 ? total / normalizer : 0;
+}

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+
 import type { SeedContext } from '../shared/types';
 import { CHUNK_DEPTH, CHUNK_SEGMENTS_X, CHUNK_SEGMENTS_Z, CHUNK_WIDTH, getTerrainHeight, getTerrainSlope } from './terrainMath';
 
@@ -66,18 +67,10 @@ export function createTerrainChunkGeometry () : THREE.BufferGeometry {
  * Updates a terrain chunk's vertex elevations, slope-aware snow/granite vertex colors,
  * and faceted normals for a given world-space [zStart, zEnd] band.
  */
-export function updateTerrainChunkGeometry(
-  geometry: THREE.BufferGeometry,
-  seedContext: SeedContext,
-  zStart: number,
-  zEnd: number,
-): void {
+export function updateTerrainChunkGeometry ( geometry: THREE.BufferGeometry, seedContext: SeedContext, zStart: number, zEnd: number ) : void {
   const positions = geometry.attributes.position as THREE.BufferAttribute;
   const colors = geometry.attributes.color as THREE.BufferAttribute;
-  const cols = CHUNK_SEGMENTS_X + 1;
-  const rows = CHUNK_SEGMENTS_Z + 1;
-
-  const zCenter = ( zStart + zEnd ) * 0.5;
+  const cols = CHUNK_SEGMENTS_X + 1, rows = CHUNK_SEGMENTS_Z + 1, zCenter = ( zStart + zEnd ) * 0.5;
 
   for ( let iz = 0; iz < rows; iz += 1 ) {
     const tz = iz / CHUNK_SEGMENTS_Z;
@@ -98,11 +91,7 @@ export function updateTerrainChunkGeometry(
       // Blend hollow blue-white snow, bright ridge snow, and exposed cliff slate
       const hollowBlend = Math.max( 0, Math.min( 1, ( 1.5 - height ) * 0.12 ) );
       _tempColor.copy( _snowColor ).lerp( _hollowTint, hollowBlend * 0.45 );
-
-      if ( slope > 0.58 ) {
-        const rockMix = Math.min( 1, ( slope - 0.58 ) * 1.45 );
-        _tempColor.lerp( _rockColor, rockMix * 0.85 );
-      }
+      if ( slope > 0.58 ) _tempColor.lerp( _rockColor, Math.min( 1, ( slope - 0.58 ) * 1.45 ) * 0.85 );
 
       colors.setXYZ( index, _tempColor.r, _tempColor.g, _tempColor.b );
     }

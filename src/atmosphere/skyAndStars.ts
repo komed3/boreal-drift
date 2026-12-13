@@ -60,3 +60,16 @@ const STAR_VERTEX_SHADER = `
     gl_Position = projectionMatrix * mvPosition;
   }
 `;
+
+const STAR_FRAGMENT_SHADER = `
+  varying float vAlpha;
+
+  void main () {
+    vec2 centered = gl_PointCoord - vec2( 0.5 );
+    float dist = length( centered );
+    if ( dist > 0.5 ) discard;
+
+    float radial = smoothstep( 0.5, 0.05, dist );
+    gl_FragColor = vec4( 0.88, 0.94, 1.0, radial * vAlpha );
+  }
+`;

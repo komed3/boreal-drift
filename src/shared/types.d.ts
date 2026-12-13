@@ -99,3 +99,10 @@ export interface ForestChunkSlot {
   readonly boulderBodyMesh: THREE.InstancedMesh;
   readonly boulderSnowMesh: THREE.InstancedMesh;
 }
+
+export interface RendererBundle {
+  readonly renderer: THREE.WebGLRenderer;
+  readonly isSoftwareGl: boolean;
+  readonly pixelRatio: number;
+  readonly maxAnisotropy: number;
+}

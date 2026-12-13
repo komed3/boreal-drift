@@ -1,6 +1,8 @@
 import * as THREE from 'three';
-import { createMulberry32 } from '../math/prng';
-import type { CelestialPalette } from '../types/winterScene';
+
+import { createMulberry32 } from '@/src/math/prng';
+import type { CelestialPalette } from '@/src/shared/types';
+
 
 const SNOW_BOX_WIDTH = 68;
 const SNOW_BOX_HEIGHT = 34;
@@ -18,7 +20,7 @@ const SNOW_VERTEX_SHADER = `
 
   varying float vAlpha;
 
-  void main() {
+  void main () {
     vec3 halfBox = uBoxSize * 0.5;
 
     // Continuous downward fall + gentle horizontal wind drift
@@ -52,12 +54,10 @@ const SNOW_FRAGMENT_SHADER = `
 
   varying float vAlpha;
 
-  void main() {
+  void main () {
     vec2 uv = gl_PointCoord - vec2( 0.5 );
     float r = length( uv );
-    if ( r > 0.5 ) {
-      discard;
-    }
+    if ( r > 0.5 ) discard;
 
     // Soft glowing crystalline bokeh disc
     float softFlake = smoothstep( 0.5, 0.08, r );

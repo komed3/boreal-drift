@@ -77,65 +77,49 @@ export function generateChunkScatter ( seedContext: SeedContext, chunkIndexZ: nu
   const minCellZ = Math.floor( zStart / cellSize );
   const maxCellZ = Math.floor( zEnd / cellSize );
 
-  for ( let cz = minCellZ; cz < maxCellZ; cz += 1 ) {
-    for ( let cx = minCellX; cx <= maxCellX; cx += 1 ) {
-      const cellHash = hashGridCell( seedContext.numericSeed + chunkIndexZ * 0, cx, cz );
-      const rng = createMulberry32( cellHash );
+  for ( let cz = minCellZ; cz < maxCellZ; cz += 1 ) for ( let cx = minCellX; cx <= maxCellX; cx += 1 ) {
+    const cellHash = hashGridCell( seedContext.numericSeed + chunkIndexZ * 0, cx, cz );
+    const rng = createMulberry32( cellHash );
 
-      const jitterX = ( rng() - 0.5 ) * cellSize * 0.85;
-      const jitterZ = ( rng() - 0.5 ) * cellSize * 0.85;
-      const worldX = ( cx + 0.5 ) * cellSize + jitterX;
-      const worldZ = ( cz + 0.5 ) * cellSize + jitterZ;
+    const jitterX = ( rng() - 0.5 ) * cellSize * 0.85;
+    const jitterZ = ( rng() - 0.5 ) * cellSize * 0.85;
+    const worldX = ( cx + 0.5 ) * cellSize + jitterX;
+    const worldZ = ( cz + 0.5 ) * cellSize + jitterZ;
 
-      if ( worldZ < zStart || worldZ >= zEnd ) {
-        continue;
-      }
+    if ( worldZ < zStart || worldZ >= zEnd ) continue;
 
-      // Preserve a natural open clearing along the glide corridor so trees frame the view
-      // instead of clipping directly through the camera lens
-      const corridorCenter = getGlideCorridorCenterX( seedContext, worldZ );
-      const distFromCorridor = Math.abs( worldX - corridorCenter );
-      if ( distFromCorridor < 3.9 ) {
-        continue;
-      }
+    // Preserve a natural open clearing along the glide corridor so trees frame the view
+    // instead of clipping directly through the camera lens
+    const corridorCenter = getGlideCorridorCenterX( seedContext, worldZ );
+    const distFromCorridor = Math.abs( worldX - corridorCenter );
+    if ( distFromCorridor < 3.9 ) continue;
 
-      // Slightly higher density along mid-flanks, tapered at very steep cliffs
-      const slope = getTerrainSlope( seedContext, worldX, worldZ );
-      const densityRoll = rng();
-      const edgeFade = distFromCorridor > 6.5 ? 0.62 : 0.38;
-      const spawnThreshold = slope > 0.85 ? 0.14 : edgeFade;
+    // Slightly higher density along mid-flanks, tapered at very steep cliffs
+    const slope = getTerrainSlope( seedContext, worldX, worldZ );
+    const densityRoll = rng();
+    const edgeFade = distFromCorridor > 6.5 ? 0.62 : 0.38;
+    const spawnThreshold = slope > 0.85 ? 0.14 : edgeFade;
 
-      if ( densityRoll < spawnThreshold ) {
-        const y = getTerrainHeight( seedContext, worldX, worldZ );
-        const heightBias = distFromCorridor > 18 ? 1.15 : 0.92;
-        const scale = ( 0.78 + rng() * 0.68 ) * heightBias;
+    if ( densityRoll < spawnThreshold ) {
+      const y = getTerrainHeight( seedContext, worldX, worldZ );
+      const heightBias = distFromCorridor > 18 ? 1.15 : 0.92;
+      const scale = ( 0.78 + rng() * 0.68 ) * heightBias;
 
-        trees.push( {
-          x: worldX,
-          y: y - 0.18, // Ground slightly into the snowpack so trunks never float on slopes
-          z: worldZ,
-          scale,
-          rotationY: rng() * Math.PI * 2,
-          leanX: ( rng() - 0.5 ) * 0.07,
-          leanZ: ( rng() - 0.5 ) * 0.07,
-          variantIndex: Math.floor( rng() * TREE_VARIANT_COUNT ),
-          tintFactor: rng(),
-        } );
-      } else if ( densityRoll > 0.965 && distFromCorridor > 5.8 ) {
-        const y = getTerrainHeight( seedContext, worldX, worldZ );
-        const baseScale = 0.65 + rng() * 1.15;
+      trees.push( {
+        x: worldX, y: y - 0.18, // Ground slightly into the snowpack so trunks never float on slopes
+        z: worldZ, scale, rotationY: rng() * Math.PI * 2, leanX: ( rng() - 0.5 ) * 0.07,
+        leanZ: ( rng() - 0.5 ) * 0.07, variantIndex: Math.floor( rng() * TREE_VARIANT_COUNT ),
+        tintFactor: rng()
+      } );
+    } else if ( densityRoll > 0.965 && distFromCorridor > 5.8 ) {
+      const y = getTerrainHeight( seedContext, worldX, worldZ );
+      const baseScale = 0.65 + rng() * 1.15;
 
-        boulders.push( {
-          x: worldX,
-          y: y - 0.15,
-          z: worldZ,
-          scaleX: baseScale * ( 0.9 + rng() * 0.5 ),
-          scaleY: baseScale * ( 0.55 + rng() * 0.35 ),
-          scaleZ: baseScale * ( 0.9 + rng() * 0.5 ),
-          rotationY: rng() * Math.PI * 2,
-          rotationZ: ( rng() - 0.5 ) * 0.35,
-        } );
-      }
+      boulders.push( {
+        x: worldX, y: y - 0.15, z: worldZ, scaleX: baseScale * ( 0.9 + rng() * 0.5 ),
+        scaleY: baseScale * ( 0.55 + rng() * 0.35 ), scaleZ: baseScale * ( 0.9 + rng() * 0.5 ),
+        rotationY: rng() * Math.PI * 2, rotationZ: ( rng() - 0.5 ) * 0.35
+      } );
     }
   }
 

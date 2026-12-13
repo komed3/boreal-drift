@@ -44,3 +44,19 @@ export function createSnowMicroReliefTexture ( maxAnisotropy: number ) : THREE.C
 
   return texture;
 }
+
+
+/**
+ * Allocates a reusable low-poly terrain BufferGeometry strip with vertex positions,
+ * vertex colors, and UVs matching the chunk grid resolution.
+ */
+export function createTerrainChunkGeometry () : THREE.BufferGeometry {
+  const geometry = new THREE.PlaneGeometry( CHUNK_WIDTH, CHUNK_DEPTH, CHUNK_SEGMENTS_X, CHUNK_SEGMENTS_Z );
+  geometry.rotateX( -Math.PI / 2 );
+
+  const vertexCount = geometry.attributes.position.count;
+  const colors = new Float32Array( vertexCount * 3 );
+  geometry.setAttribute( 'color', new THREE.BufferAttribute( colors, 3 ) );
+
+  return geometry;
+}

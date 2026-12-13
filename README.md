@@ -1,2 +1,3 @@
-# boreal-drift
-Interactive, procedurally generated winter forest landscape with snowfall, dynamic day-night cycle, and aurora borealis
+# Boreal Drift
+
+An interactive, procedurally generated low-poly winter forest landscape with snowfall, dynamic day-night cycle, and aurora borealis.

@@ -49,3 +49,26 @@ export function createWinterRenderer ( container: HTMLElement, scene: THREE.Scen
   const maxAnisotropy = isSoftwareGl ? 1 : renderer.capabilities.getMaxAnisotropy();
   return { renderer, isSoftwareGl, pixelRatio, maxAnisotropy };
 }
+
+
+/**
+ * Waits for software-WebGL draw commands to retire via a WebGL2 fence sync
+ * before scheduling the next frame, preventing main-thread starvation.
+ */
+export function scheduleAfterSoftwareDraw ( renderer: THREE.WebGLRenderer, callback: () => void, registerTimer: ( timerId: number ) => void ) : void {
+  const gl = renderer.getContext() as WebGL2RenderingContext;
+  const sync = gl.fenceSync( gl.SYNC_GPU_COMMANDS_COMPLETE, 0 );
+  gl.flush();
+
+  const poll = (): void => {
+    const state = sync ? gl.getSyncParameter( sync, gl.SYNC_STATUS ) : gl.SIGNALED;
+
+    if ( state === gl.UNSIGNALED ) registerTimer( window.setTimeout( poll, 5 ) );
+    else {
+      if ( sync ) gl.deleteSync( sync );
+      registerTimer( window.setTimeout( callback, 80 ) );
+    }
+  };
+
+  registerTimer( window.setTimeout( poll, 5 ) );
+}

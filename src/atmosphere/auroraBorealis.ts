@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-import type { CelestialPalette } from '@/src/shared/types';
+import type { CelestialPalette, RibbonEntry } from '@/src/shared/types';
 
 
 const AURORA_VERTEX_SHADER = `
@@ -90,3 +90,77 @@ const AURORA_FRAGMENT_SHADER = `
     gl_FragColor = vec4( finalColor * ( 0.9 + fineRays * 0.5 ), alpha );
   }
 `;
+
+
+/**
+ * Generates layered undulating Aurora Borealis sky curtains above the northern horizon
+ * using additive procedural FBM shader ribbons modulated by night phase.
+ */
+export class AuroraBorealisLayer {
+  private readonly rootGroup = new THREE.Group();
+  private readonly sharedGeometry: THREE.PlaneGeometry;
+  private readonly ribbons: RibbonEntry[] = [];
+
+  constructor( scene: THREE.Scene ) {
+    this.sharedGeometry = new THREE.PlaneGeometry( 320, 74, 84, 16 );
+
+    const configs = [
+      { offset: new THREE.Vector3( -18, 66, -190 ), rotY: 0.16, ribbonOffset: 0.0, hueShift: 0.0 },
+      { offset: new THREE.Vector3( 24, 78, -225 ), rotY: -0.18, ribbonOffset: 2.35, hueShift: 0.4 },
+      { offset: new THREE.Vector3( -6, 92, -255 ), rotY: 0.06, ribbonOffset: 4.9, hueShift: 0.8 },
+    ];
+
+    for ( const cfg of configs ) {
+      const material = new THREE.ShaderMaterial( {
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        fog: false,
+        uniforms: {
+          uTime: { value: 0 },
+          uAuroraStrength: { value: 1.0 },
+          uRibbonOffset: { value: cfg.ribbonOffset },
+          uHueShift: { value: cfg.hueShift },
+        },
+        vertexShader: AURORA_VERTEX_SHADER,
+        fragmentShader: AURORA_FRAGMENT_SHADER,
+      } );
+
+      const mesh = new THREE.Mesh( this.sharedGeometry, material );
+      mesh.position.copy( cfg.offset );
+      mesh.rotation.y = cfg.rotY;
+      mesh.rotation.x = 0.12;
+      mesh.renderOrder = 0;
+      mesh.frustumCulled = false;
+
+      this.rootGroup.add( mesh );
+      this.ribbons.push( { mesh, material, baseOffset: cfg.offset } );
+    }
+
+    scene.add( this.rootGroup );
+  }
+
+  public update(
+    cameraPosition: THREE.Vector3,
+    palette: CelestialPalette,
+    elapsedSeconds: number,
+  ): void {
+    // Keep the northern lights anchored in the sky relative to the viewer's X/Z drift
+    this.rootGroup.position.set( cameraPosition.x, cameraPosition.y * 0.25, cameraPosition.z );
+    this.rootGroup.visible = palette.auroraStrength > 0.005;
+
+    for ( const ribbon of this.ribbons ) {
+      ribbon.material.uniforms.uTime.value = elapsedSeconds;
+      ribbon.material.uniforms.uAuroraStrength.value = palette.auroraStrength;
+    }
+  }
+
+  public dispose(): void {
+    for ( const ribbon of this.ribbons ) {
+      ribbon.material.dispose();
+    }
+    this.sharedGeometry.dispose();
+    this.rootGroup.removeFromParent();
+  }
+}

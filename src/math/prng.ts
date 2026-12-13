@@ -13,3 +13,14 @@ export function hashSeedString ( seed: string ) : number {
 
   return hash >>> 0;
 }
+
+
+/**
+ * Generates a deterministic 32-bit hash from integer grid coordinates and a base seed.
+ * Useful for reproducible per-cell tree and boulder placement regardless of streaming order.
+ */
+export function hashGridCell ( seed: number, cellX: number, cellZ: number ) : number {
+  let h = ( seed ^ Math.imul( cellX | 0, 374761393 ) ^ Math.imul( cellZ | 0, 668265263 ) ) >>> 0;
+  h = Math.imul( h ^ ( h >>> 13 ), 1274126177 ) >>> 0;
+  return ( h ^ ( h >>> 16 ) ) >>> 0;
+}

@@ -106,3 +106,9 @@ export interface RendererBundle {
   readonly pixelRatio: number;
   readonly maxAnisotropy: number;
 }
+
+export interface RibbonEntry {
+  readonly mesh: THREE.Mesh;
+  readonly material: THREE.ShaderMaterial;
+  readonly baseOffset: THREE.Vector3;
+}

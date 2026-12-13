@@ -93,3 +93,32 @@ function buildConiferVariant ( variantSeed: number, heightFactor: number, widthF
 
   return { trunk, foliage, snowCap };
 }
+
+
+/** Builds a low-poly faceted alpine boulder and a separate snow-cap crown resting on its top. */
+function buildBoulderGeometries () : { body: THREE.BufferGeometry; snow: THREE.BufferGeometry } {
+  const rawBody = new THREE.DodecahedronGeometry( 1, 0 );
+  const body = rawBody.index ? rawBody.toNonIndexed() : rawBody;
+  const bodyPos = body.attributes.position as THREE.BufferAttribute;
+
+  for ( let i = 0; i < bodyPos.count; i += 1 ) {
+    const x = bodyPos.getX( i ), y = bodyPos.getY( i ), z = bodyPos.getZ( i );
+    const squash = y < 0 ? 0.55 : 0.9;
+    bodyPos.setXYZ( i, x * 1.08, ( y + 0.45 ) * squash, z * 0.96 );
+  }
+
+  body.computeVertexNormals();
+
+  // Flattened snow cap perched cleanly above the boulder apex
+  const rawSnow = new THREE.DodecahedronGeometry( 0.78, 0 );
+  const snow = rawSnow.index ? rawSnow.toNonIndexed() : rawSnow;
+  const snowPos = snow.attributes.position as THREE.BufferAttribute;
+
+  for ( let i = 0; i < snowPos.count; i += 1 ) {
+    const x = snowPos.getX( i ), y = snowPos.getY( i ), z = snowPos.getZ( i );
+    snowPos.setXYZ( i, x * 1.02, y * 0.36 + 0.96, z * 0.92 );
+  }
+
+  snow.computeVertexNormals();
+  return { body, snow };
+}

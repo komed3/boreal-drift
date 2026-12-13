@@ -115,4 +115,13 @@ export class SnowfallParticles {
     this.points.renderOrder = 2;
     scene.add( this.points );
   }
+
+  public update ( cameraPosition: THREE.Vector3, palette: CelestialPalette, elapsedSeconds: number ) : void {
+    this.material.uniforms.uTime.value = elapsedSeconds;
+    this.material.uniforms.uCameraPos.value.copy( cameraPosition );
+
+    // Modulate snowflake brightness smoothly with ambient daylight vs starlight
+    const b = palette.snowBrightness;
+    this.material.uniforms.uSnowTint.value.setRGB( 0.62 + 0.36 * b, 0.72 + 0.26 * b, 0.86 + 0.14 * b );
+  }
 }

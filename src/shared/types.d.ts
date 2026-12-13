@@ -70,3 +70,20 @@ export interface NormalizedPointer {
   readonly x: number;
   readonly y: number;
 }
+
+export interface TreeVariantGeometries {
+  readonly trunk: THREE.BufferGeometry;
+  readonly foliage: THREE.BufferGeometry;
+  readonly snowCap: THREE.BufferGeometry;
+}
+
+export interface ForestAssetLibrary {
+  readonly treeVariants: readonly TreeVariantGeometries[];
+  readonly boulderBody: THREE.BufferGeometry;
+  readonly boulderSnow: THREE.BufferGeometry;
+  readonly trunkMaterial: THREE.MeshStandardMaterial;
+  readonly foliageMaterial: THREE.MeshStandardMaterial;
+  readonly snowCapMaterial: THREE.MeshStandardMaterial;
+  readonly boulderMaterial: THREE.MeshStandardMaterial;
+  dispose: () => void;
+}

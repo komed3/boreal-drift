@@ -101,30 +101,23 @@ export class AuroraBorealisLayer {
   private readonly sharedGeometry: THREE.PlaneGeometry;
   private readonly ribbons: RibbonEntry[] = [];
 
-  constructor( scene: THREE.Scene ) {
+  public constructor ( scene: THREE.Scene ) {
     this.sharedGeometry = new THREE.PlaneGeometry( 320, 74, 84, 16 );
 
     const configs = [
       { offset: new THREE.Vector3( -18, 66, -190 ), rotY: 0.16, ribbonOffset: 0.0, hueShift: 0.0 },
       { offset: new THREE.Vector3( 24, 78, -225 ), rotY: -0.18, ribbonOffset: 2.35, hueShift: 0.4 },
-      { offset: new THREE.Vector3( -6, 92, -255 ), rotY: 0.06, ribbonOffset: 4.9, hueShift: 0.8 },
+      { offset: new THREE.Vector3( -6, 92, -255 ), rotY: 0.06, ribbonOffset: 4.9, hueShift: 0.8 }
     ];
 
     for ( const cfg of configs ) {
       const material = new THREE.ShaderMaterial( {
-        transparent: true,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-        blending: THREE.AdditiveBlending,
-        fog: false,
+        transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+        fog: false, vertexShader: AURORA_VERTEX_SHADER, fragmentShader: AURORA_FRAGMENT_SHADER,
         uniforms: {
-          uTime: { value: 0 },
-          uAuroraStrength: { value: 1.0 },
-          uRibbonOffset: { value: cfg.ribbonOffset },
-          uHueShift: { value: cfg.hueShift },
-        },
-        vertexShader: AURORA_VERTEX_SHADER,
-        fragmentShader: AURORA_FRAGMENT_SHADER,
+          uTime: { value: 0 }, uAuroraStrength: { value: 1.0 },
+          uRibbonOffset: { value: cfg.ribbonOffset }, uHueShift: { value: cfg.hueShift }
+        }
       } );
 
       const mesh = new THREE.Mesh( this.sharedGeometry, material );
@@ -141,25 +134,18 @@ export class AuroraBorealisLayer {
     scene.add( this.rootGroup );
   }
 
-  public update(
-    cameraPosition: THREE.Vector3,
-    palette: CelestialPalette,
-    elapsedSeconds: number,
-  ): void {
+  public update ( cameraPosition: THREE.Vector3, palette: CelestialPalette, elapsedSeconds: number ) : void {
     // Keep the northern lights anchored in the sky relative to the viewer's X/Z drift
     this.rootGroup.position.set( cameraPosition.x, cameraPosition.y * 0.25, cameraPosition.z );
     this.rootGroup.visible = palette.auroraStrength > 0.005;
 
-    for ( const ribbon of this.ribbons ) {
-      ribbon.material.uniforms.uTime.value = elapsedSeconds;
-      ribbon.material.uniforms.uAuroraStrength.value = palette.auroraStrength;
-    }
+    for ( const { material: { uniforms: { uTime, uAuroraStrength } } } of this.ribbons )
+      uTime.value = elapsedSeconds, uAuroraStrength.value = palette.auroraStrength;
   }
 
-  public dispose(): void {
-    for ( const ribbon of this.ribbons ) {
-      ribbon.material.dispose();
-    }
+  public dispose () : void {
+    for ( const { material } of this.ribbons ) material.dispose();
+
     this.sharedGeometry.dispose();
     this.rootGroup.removeFromParent();
   }

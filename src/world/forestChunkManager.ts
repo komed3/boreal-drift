@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-import type { SeedContext, TreePlacement, ForestAssetLibrary, ForestChunkSlot } from '@/src/shared/types';
+import type { ForestAssetLibrary, ForestChunkSlot, SeedContext, TreePlacement } from '@/src/shared/types';
 import { createSnowMicroReliefTexture, createTerrainChunkGeometry, updateTerrainChunkGeometry } from '@/src/world/terrainGeometry';
 import { CHUNK_DEPTH, generateChunkScatter, TREE_VARIANT_COUNT } from '@/src/world/terrainMath';
 
@@ -89,6 +89,76 @@ export class ForestChunkManager {
   private rebuildAroundCameraZ ( cameraZ: number ) : void {
     const baseChunkIdx = Math.floor( cameraZ / CHUNK_DEPTH ) + 1;
     for ( let i = 0; i < this.slots.length; i += 1 ) this.populateSlot( this.slots[ i ], baseChunkIdx - i );
+  }
+
+  private populateSlot ( slot: ForestChunkSlot, chunkIndexZ: number ) : void {
+    slot.chunkIndexZ = chunkIndexZ;
+    const zStart = chunkIndexZ * CHUNK_DEPTH;
+    const zEnd = zStart + CHUNK_DEPTH;
+    const zCenter = ( zStart + zEnd ) * 0.5;
+
+    // Position the chunk group at its world Z center so instanced transforms stay local
+    slot.group.position.set( 0, 0, zCenter );
+    updateTerrainChunkGeometry( slot.terrainGeometry, this.seedContext, zStart, zEnd );
+
+    const scatter = generateChunkScatter( this.seedContext, chunkIndexZ, zStart, zEnd );
+    const variantBuckets: TreePlacement[][] = Array.from( { length: TREE_VARIANT_COUNT }, () => [] );
+
+    for ( const tree of scatter.trees ) {
+      const bucket = variantBuckets[ tree.variantIndex ];
+      if ( bucket && bucket.length < MAX_TREES_PER_VARIANT_PER_CHUNK ) bucket.push( tree );
+    }
+
+    for ( let v = 0; v < TREE_VARIANT_COUNT; v += 1 ) {
+      const bucket = variantBuckets[ v ], trunks = slot.trunkMeshes[ v ];
+      const foliage = slot.foliageMeshes[ v ], snowCaps = slot.snowCapMeshes[ v ];
+
+      trunks.count = bucket.length;
+      foliage.count = bucket.length;
+      snowCaps.count = bucket.length;
+
+      for ( let i = 0; i < bucket.length; i += 1 ) {
+        const tree = bucket[ i ];
+        _position.set( tree.x, tree.y, tree.z - zCenter );
+        _euler.set( tree.leanX, tree.rotationY, tree.leanZ );
+        _quaternion.setFromEuler( _euler );
+        _scale.setScalar( tree.scale );
+        _matrix.compose( _position, _quaternion, _scale );
+
+        trunks.setMatrixAt( i, _matrix );
+        foliage.setMatrixAt( i, _matrix );
+        snowCaps.setMatrixAt( i, _matrix );
+
+        // Rich boreal evergreen tint variation per instance
+        if ( tree.tintFactor < 0.5 ) _instanceColor.copy( _foliageTintA ).lerp( _foliageTintB, tree.tintFactor * 2 );
+        else _instanceColor.copy( _foliageTintB ).lerp( _foliageTintC, ( tree.tintFactor - 0.5 ) * 2 );
+        foliage.setColorAt( i, _instanceColor );
+      }
+
+      trunks.instanceMatrix.needsUpdate = true;
+      foliage.instanceMatrix.needsUpdate = true;
+      snowCaps.instanceMatrix.needsUpdate = true;
+      if ( foliage.instanceColor ) foliage.instanceColor.needsUpdate = true;
+    }
+
+    const boulderCount = Math.min( scatter.boulders.length, MAX_BOULDERS_PER_CHUNK );
+    slot.boulderBodyMesh.count = boulderCount;
+    slot.boulderSnowMesh.count = boulderCount;
+
+    for ( let i = 0; i < boulderCount; i += 1 ) {
+      const b = scatter.boulders[ i ];
+      _position.set( b.x, b.y, b.z - zCenter );
+      _euler.set( 0, b.rotationY, b.rotationZ );
+      _quaternion.setFromEuler( _euler );
+      _scale.set( b.scaleX, b.scaleY, b.scaleZ );
+      _matrix.compose( _position, _quaternion, _scale );
+
+      slot.boulderBodyMesh.setMatrixAt( i, _matrix );
+      slot.boulderSnowMesh.setMatrixAt( i, _matrix );
+    }
+
+    slot.boulderBodyMesh.instanceMatrix.needsUpdate = true;
+    slot.boulderSnowMesh.instanceMatrix.needsUpdate = true;
   }
 
   public constructor ( scene: THREE.Scene, private readonly assets: ForestAssetLibrary, initialSeed: SeedContext, maxAnisotropy: number ) {

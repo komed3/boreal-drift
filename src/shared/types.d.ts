@@ -87,3 +87,15 @@ export interface ForestAssetLibrary {
   readonly boulderMaterial: THREE.MeshStandardMaterial;
   dispose: () => void;
 }
+
+export interface ForestChunkSlot {
+  chunkIndexZ: number;
+  readonly group: THREE.Group;
+  readonly terrainMesh: THREE.Mesh;
+  readonly terrainGeometry: THREE.BufferGeometry;
+  readonly trunkMeshes: readonly THREE.InstancedMesh[];
+  readonly foliageMeshes: readonly THREE.InstancedMesh[];
+  readonly snowCapMeshes: readonly THREE.InstancedMesh[];
+  readonly boulderBodyMesh: THREE.InstancedMesh;
+  readonly boulderSnowMesh: THREE.InstancedMesh;
+}

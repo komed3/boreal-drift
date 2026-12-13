@@ -37,10 +37,7 @@ export class CameraGlideController {
   }
 
   public setPointer ( pointer: NormalizedPointer ) : void {
-    this.targetPointer = {
-      x: THREE.MathUtils.clamp( pointer.x, -1, 1 ),
-      y: THREE.MathUtils.clamp( pointer.y, -1, 1 )
-    };
+    this.targetPointer = { x: THREE.MathUtils.clamp( pointer.x, -1, 1 ), y: THREE.MathUtils.clamp( pointer.y, -1, 1 ) };
   }
 
   /** Advances camera position along the corridor and smoothly interpolates mouse gaze offsets. */
@@ -70,15 +67,11 @@ export class CameraGlideController {
     const dirY = Math.sin( this.currentPitch );
     const dirZ = -Math.cos( this.currentYaw ) * cosPitch;
 
-    _lookTarget.set(
-      this.smoothedX + dirX * lookDist,
-      this.smoothedY + dirY * lookDist,
-      this.travelZ + dirZ * lookDist,
-    );
+    _lookTarget.set( this.smoothedX + dirX * lookDist, this.smoothedY + dirY * lookDist, this.travelZ + dirZ * lookDist );
     camera.lookAt( _lookTarget );
   }
 
-  public getTravelZ(): number {
+  public getTravelZ () : number {
     return this.travelZ;
   }
 }

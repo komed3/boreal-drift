@@ -75,6 +75,29 @@ export class SnowfallParticles {
   private readonly material: THREE.ShaderMaterial;
   private readonly points: THREE.Points;
 
+  private buildFlakeGeometry () : THREE.BufferGeometry {
+    const rng = createMulberry32( 73915 );
+    const positions = new Float32Array( FLAKE_COUNT * 3 );
+    const sizes = new Float32Array( FLAKE_COUNT );
+    const seeds = new Float32Array( FLAKE_COUNT );
+
+    for ( let i = 0; i < FLAKE_COUNT; i += 1 ) {
+      positions[ i * 3 ] = ( rng() - 0.5 ) * SNOW_BOX_WIDTH;
+      positions[ i * 3 + 1 ] = ( rng() - 0.5 ) * SNOW_BOX_HEIGHT;
+      positions[ i * 3 + 2 ] = ( rng() - 0.5 ) * SNOW_BOX_DEPTH;
+
+      sizes[ i ] = 2.4 + rng() * 3.6;
+      seeds[ i ] = rng();
+    }
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute( 'position', new THREE.BufferAttribute( positions, 3 ) );
+    geometry.setAttribute( 'aSize', new THREE.BufferAttribute( sizes, 1 ) );
+    geometry.setAttribute( 'aSeed', new THREE.BufferAttribute( seeds, 1 ) );
+
+    return geometry;
+  }
+
   public constructor ( scene: THREE.Scene, pixelRatio: number ) {
     this.geometry = this.buildFlakeGeometry();
 

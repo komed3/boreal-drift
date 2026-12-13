@@ -124,4 +124,8 @@ export class SnowfallParticles {
     const b = palette.snowBrightness;
     this.material.uniforms.uSnowTint.value.setRGB( 0.62 + 0.36 * b, 0.72 + 0.26 * b, 0.86 + 0.14 * b );
   }
+
+  public setPixelRatio ( pixelRatio: number ) : void {
+    this.material.uniforms.uPixelRatio.value = pixelRatio;
+  }
 }

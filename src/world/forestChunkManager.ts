@@ -70,4 +70,19 @@ export class ForestChunkManager {
       }
     }
   }
+
+  public dispose () : void {
+    for ( const slot of this.slots ) {
+      slot.terrainGeometry.dispose();
+      slot.trunkMeshes.forEach( m => m.dispose() );
+      slot.foliageMeshes.forEach( m => m.dispose() );
+      slot.snowCapMeshes.forEach( m => m.dispose() );
+      slot.boulderBodyMesh.dispose();
+      slot.boulderSnowMesh.dispose();
+    }
+
+    this.terrainMaterial.dispose();
+    this.snowBumpTexture.dispose();
+    this.rootGroup.removeFromParent();
+  }
 }

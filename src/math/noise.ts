@@ -40,3 +40,16 @@ export function gradientNoise2D ( seed: number, x: number, z: number ) : number 
 
   return lerp( nx0, nx1, v ) * 0.7071;
 }
+
+
+/** Multi-octave Fractal Brownian Motion (FBM) noise for natural rolling snow hills. */
+export function fbm2D ( seed: number, x: number, z: number, octaves: number = 4, lacunarity: number = 2.02, gain: number = 0.5 ) : number {
+  let amplitude = 0.5, frequency = 1.0, total = 0, normalizer = 0;
+
+  for ( let i = 0; i < octaves; i += 1 ) {
+    total += gradientNoise2D( seed + i * 1013, x * frequency, z * frequency ) * amplitude;
+    normalizer += amplitude, amplitude *= gain, frequency *= lacunarity;
+  }
+
+  return normalizer > 0 ? total / normalizer : 0;
+}

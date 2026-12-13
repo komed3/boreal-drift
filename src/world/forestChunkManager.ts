@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-import type { SeedContext, TreePlacement, ForestAssetLibrary } from '@/src/shared/types';
+import type { SeedContext, TreePlacement, ForestAssetLibrary, ForestChunkSlot } from '@/src/shared/types';
 import { createSnowMicroReliefTexture, createTerrainChunkGeometry, updateTerrainChunkGeometry } from '@/src/world/terrainGeometry';
 import { CHUNK_DEPTH, generateChunkScatter, TREE_VARIANT_COUNT } from '@/src/world/terrainMath';
 
@@ -19,3 +19,35 @@ const _foliageTintA = new THREE.Color( 0x1b3b30 );
 const _foliageTintB = new THREE.Color( 0x2a5244 );
 const _foliageTintC = new THREE.Color( 0x1e473f );
 const _instanceColor = new THREE.Color();
+
+
+/**
+ * Manages a ring buffer of infinite streaming winter terrain and instanced forest chunks
+ * that leapfrog ahead of the camera along the -Z flight axis.
+ */
+export class ForestChunkManager {
+  private readonly rootGroup = new THREE.Group();
+  private readonly terrainMaterial: THREE.MeshStandardMaterial;
+  private readonly snowBumpTexture: THREE.CanvasTexture;
+  private readonly slots: ForestChunkSlot[] = [];
+  private seedContext: SeedContext;
+
+  public constructor ( scene: THREE.Scene, private readonly assets: ForestAssetLibrary, initialSeed: SeedContext, maxAnisotropy: number ) {
+    this.seedContext = initialSeed;
+    this.snowBumpTexture = createSnowMicroReliefTexture( maxAnisotropy );
+
+    this.terrainMaterial = new THREE.MeshStandardMaterial( {
+      vertexColors: true, roughness: 0.72, metalness: 0.04, flatShading: true,
+      bumpMap: this.snowBumpTexture, bumpScale: 0.08
+    } );
+
+    for ( let i = 0; i < CHUNK_COUNT; i += 1 ) {
+      const slot = this.createChunkSlot( i );
+      this.slots.push( slot );
+      this.rootGroup.add( slot.group );
+    }
+
+    scene.add( this.rootGroup );
+    this.rebuildAroundCameraZ( 0 );
+  }
+}

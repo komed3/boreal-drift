@@ -56,4 +56,18 @@ export class ForestChunkManager {
     this.seedContext = nextSeed;
     this.rebuildAroundCameraZ( currentCameraZ );
   }
+
+  /** Checks whether any trailing chunk has passed behind the camera and leapfrogs it forward. */
+  public update ( cameraZ: number ) : void {
+    const trailingThreshold = cameraZ + CHUNK_DEPTH * 1.15;
+
+    for ( const slot of this.slots ) {
+      const zStart = slot.chunkIndexZ * CHUNK_DEPTH;
+
+      if ( zStart > trailingThreshold ) {
+        const nextIndex = slot.chunkIndexZ - CHUNK_COUNT;
+        this.populateSlot( slot, nextIndex );
+      }
+    }
+  }
 }

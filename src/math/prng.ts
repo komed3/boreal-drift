@@ -40,3 +40,17 @@ export function createMulberry32 ( initialSeed: number ) : () => number {
     return ( ( t ^ ( t >>> 14 ) ) >>> 0 ) / 4294967296;
   };
 }
+
+
+/** Derives deterministic noise domain offsets from a human-readable seed string. */
+export function createSeedContext ( rawSeed: string ) : SeedContext {
+  const numericSeed = hashSeedString( rawSeed );
+  const rng = createMulberry32( numericSeed );
+
+  return {
+    rawSeed: rawSeed.trim() || 'boreal-01',
+    numericSeed,
+    noiseOffsetX: ( rng() - 0.5 ) * 2000,
+    noiseOffsetZ: ( rng() - 0.5 ) * 2000,
+  };
+}

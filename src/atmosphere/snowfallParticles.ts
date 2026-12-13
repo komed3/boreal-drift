@@ -64,3 +64,32 @@ const SNOW_FRAGMENT_SHADER = `
     gl_FragColor = vec4( uSnowTint, softFlake * vAlpha );
   }
 `;
+
+
+/**
+ * Renders thousands of softly swaying, camera-wrapped snowflakes in a custom GLSL shader
+ * tinted dynamically by the ambient day-night sky illumination.
+ */
+export class SnowfallParticles {
+  private readonly geometry: THREE.BufferGeometry;
+  private readonly material: THREE.ShaderMaterial;
+  private readonly points: THREE.Points;
+
+  public constructor ( scene: THREE.Scene, pixelRatio: number ) {
+    this.geometry = this.buildFlakeGeometry();
+
+    this.material = new THREE.ShaderMaterial( {
+      transparent: true, depthWrite: false, blending: THREE.NormalBlending, fog: false,
+      vertexShader: SNOW_VERTEX_SHADER, fragmentShader: SNOW_FRAGMENT_SHADER, uniforms: {
+        uTime: { value: 0 }, uPixelRatio: { value: pixelRatio }, uCameraPos: { value: new THREE.Vector3() },
+        uBoxSize: { value: new THREE.Vector3( SNOW_BOX_WIDTH, SNOW_BOX_HEIGHT, SNOW_BOX_DEPTH ) },
+        uSnowTint: { value: new THREE.Color( 0xe8f2ff ) }
+      }
+    } );
+
+    this.points = new THREE.Points( this.geometry, this.material );
+    this.points.frustumCulled = false;
+    this.points.renderOrder = 2;
+    scene.add( this.points );
+  }
+}

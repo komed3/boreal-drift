@@ -12,3 +12,31 @@ const SKY_VERTEX_SHADER = `
     gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
   }
 `;
+
+const SKY_FRAGMENT_SHADER = `
+  uniform vec3 uZenithColor;
+  uniform vec3 uHorizonColor;
+  uniform vec3 uCelestialDir;
+  uniform vec3 uCelestialGlowColor;
+  uniform float uStarStrength;
+
+  varying vec3 vWorldDir;
+
+  void main () {
+    vec3 dir = normalize( vWorldDir );
+    float h = clamp( dir.y, 0.0, 1.0 );
+
+    // Smooth vertical sky gradient with subtle horizon haze band
+    float horizonCurve = pow( 1.0 - h, 2.6 );
+    vec3 skyColor = mix( uZenithColor, uHorizonColor, horizonCurve );
+
+    // Soft atmospheric halo around the active sun or moon disc
+    float sunDot = max( dot( dir, normalize( uCelestialDir ) ), 0.0 );
+    float broadHalo = pow( sunDot, 6.0 ) * 0.24;
+    float tightDisc = smoothstep( 0.9965, 0.9992, sunDot ) * 0.85;
+    float lunarDim = mix( 1.0, 0.48, uStarStrength );
+    skyColor += uCelestialGlowColor * ( broadHalo + tightDisc ) * lunarDim;
+
+    gl_FragColor = vec4( skyColor, 1.0 );
+  }
+`;

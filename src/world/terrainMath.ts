@@ -1,6 +1,6 @@
-import { fbm2D, ridgedNoise2D } from '../math/noise';
-import { createMulberry32, hashGridCell } from '../math/prng';
-import type { BoulderPlacement, ChunkScatterData, SeedContext, TreePlacement } from '../shared/types';
+import { fbm2D, ridgedNoise2D } from '@/src/math/noise';
+import { createMulberry32, hashGridCell } from '@/src/math/prng';
+import type { BoulderPlacement, ChunkScatterData, SeedContext, TreePlacement } from '@/src/shared/types';
 
 
 export const CHUNK_WIDTH = 190;

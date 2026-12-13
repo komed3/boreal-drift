@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
-import type { SeedContext } from '../shared/types';
-import { CHUNK_DEPTH, CHUNK_SEGMENTS_X, CHUNK_SEGMENTS_Z, CHUNK_WIDTH, getTerrainHeight, getTerrainSlope } from './terrainMath';
+import type { SeedContext } from '@/src/shared/types';
+import { CHUNK_DEPTH, CHUNK_SEGMENTS_X, CHUNK_SEGMENTS_Z, CHUNK_WIDTH, getTerrainHeight, getTerrainSlope } from '@/src/world/terrainMath';
 
 
 const _snowColor = new THREE.Color( 0xeef5fc );

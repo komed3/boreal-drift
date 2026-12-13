@@ -1,4 +1,4 @@
-import type { SeedContext } from '../shared/types';
+import type { SeedContext } from '@/src/shared/types';
 
 
 /** Computes a deterministic 32-bit unsigned FNV-1a hash from an arbitrary seed string. */

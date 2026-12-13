@@ -1,4 +1,4 @@
-import { hashGridCell } from './prng';
+import { hashGridCell } from '@/src/math/prng';
 
 
 /** Quintic Hermite interpolation curve for C2-continuous gradient noise transitions. */

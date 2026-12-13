@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 import { createMulberry32 } from '../math/prng';
+import { TreeVariantGeometries } from '../shared/types';
 
 
 /**
@@ -34,4 +35,61 @@ function jitterConiferTier ( geometry: THREE.BufferGeometry, seed: number, radia
 
   nonIndexed.computeVertexNormals();
   return nonIndexed;
+}
+
+
+/**
+ * Builds a single multi-part conifer variant consisting of a tapered trunk with root flare,
+ * three asymmetric low-poly needle bough tiers, and sculpted snow mantles on top.
+ */
+function buildConiferVariant ( variantSeed: number, heightFactor: number, widthFactor: number ) : TreeVariantGeometries {
+  // 1. Primary trunk with slight taper and root flare
+  const trunkLower = new THREE.CylinderGeometry( 0.19 * widthFactor, 0.34 * widthFactor, 1.55 * heightFactor, 6 );
+  trunkLower.translate( 0, 0.775 * heightFactor, 0 );
+
+  const trunkUpper = new THREE.CylinderGeometry( 0.08 * widthFactor, 0.19 * widthFactor, 2.2 * heightFactor, 6 );
+  trunkUpper.translate( 0, 2.5 * heightFactor, 0 );
+
+  const trunk = mergeGeometries( [ trunkLower.toNonIndexed(), trunkUpper.toNonIndexed() ] );
+  trunkLower.dispose(), trunkUpper.dispose();
+
+  // 2. Three layered needle bough tiers (secondary silhouette + crown)
+  const foliageParts: THREE.BufferGeometry[] = [], snowParts: THREE.BufferGeometry[] = [];
+  const tiers = [
+    { y: 1.45, radius: 1.85, height: 2.35, rot: 0.0 },
+    { y: 2.95, radius: 1.45, height: 2.15, rot: 0.42 },
+    { y: 4.35, radius: 1.02, height: 1.85, rot: 0.85 },
+  ];
+
+  tiers.forEach( ( tier, idx ) => {
+    const r = tier.radius * widthFactor, h = tier.height * heightFactor, baseY = tier.y * heightFactor;
+    const bough = new THREE.ConeGeometry( r, h, 7, 1 );
+    bough.rotateY( tier.rot + variantSeed * 0.15 );
+    bough.translate( 0, baseY + h * 0.5, 0 );
+    const sculptedBough = jitterConiferTier( bough, variantSeed * 101 + idx * 17, 0.18 * widthFactor, 0.12 );
+    bough.dispose();
+    foliageParts.push( sculptedBough );
+
+    // Matching snow mantle lifted slightly above the upper bough faces (+0.03m)
+    const snowCone = new THREE.ConeGeometry( r * 0.86, h * 0.72, 7, 1 );
+    snowCone.rotateY( tier.rot + variantSeed * 0.15 );
+    snowCone.translate( 0, baseY + h * 0.66 + 0.03, 0 );
+    const sculptedSnow = jitterConiferTier( snowCone, variantSeed * 101 + idx * 17 + 7, 0.11 * widthFactor, 0.07 );
+    snowCone.dispose();
+    snowParts.push( sculptedSnow );
+  } );
+
+  // Ground snowdrift collar around the trunk base so every tree sits nestled in snow
+  const snowCollar = new THREE.CylinderGeometry( 0.45 * widthFactor, 0.92 * widthFactor, 0.34, 7 );
+  snowCollar.translate( 0, 0.24, 0 );
+  snowParts.push( snowCollar.toNonIndexed() );
+  snowCollar.dispose();
+
+  const foliage = mergeGeometries( foliageParts );
+  const snowCap = mergeGeometries( snowParts );
+
+  foliageParts.forEach( g => g.dispose() );
+  snowParts.forEach( g => g.dispose() );
+
+  return { trunk, foliage, snowCap };
 }

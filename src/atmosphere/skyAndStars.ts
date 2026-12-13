@@ -73,3 +73,16 @@ const STAR_FRAGMENT_SHADER = `
     gl_FragColor = vec4( 0.88, 0.94, 1.0, radial * vAlpha );
   }
 `;
+
+
+/**
+ * Renders the atmospheric gradient sky dome with celestial halo and a twinkling polar starfield
+ * that stays centered on the gliding camera.
+ */
+export class SkyAndStarsLayer {
+  private readonly rootGroup = new THREE.Group();
+  private readonly skyGeometry: THREE.SphereGeometry;
+  private readonly skyMaterial: THREE.ShaderMaterial;
+  private readonly starGeometry: THREE.BufferGeometry;
+  private readonly starMaterial: THREE.ShaderMaterial;
+}

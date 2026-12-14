@@ -145,4 +145,18 @@ export class SkyAndStarsLayer {
 
     scene.add( this.rootGroup );
   }
+
+  public update ( cameraPosition: THREE.Vector3, palette: CelestialPalette, elapsedSeconds: number ) : void {
+    const { skyZenithColor, skyHorizonColor, keyLightDirection, celestialGlowColor, starStrength } = palette;
+    this.rootGroup.position.copy( cameraPosition );
+
+    this.skyMaterial.uniforms.uZenithColor.value.setRGB( skyZenithColor.r, skyZenithColor.g, skyZenithColor.b );
+    this.skyMaterial.uniforms.uHorizonColor.value.setRGB( skyHorizonColor.r, skyHorizonColor.g, skyHorizonColor.b );
+    this.skyMaterial.uniforms.uCelestialDir.value.set( keyLightDirection[ 0 ], keyLightDirection[ 1 ], keyLightDirection[ 2 ] );
+    this.skyMaterial.uniforms.uCelestialGlowColor.value.setRGB( celestialGlowColor.r, celestialGlowColor.g, celestialGlowColor.b );
+    this.skyMaterial.uniforms.uStarStrength.value = starStrength;
+
+    this.starMaterial.uniforms.uTime.value = elapsedSeconds;
+    this.starMaterial.uniforms.uStarStrength.value = starStrength;
+  }
 }

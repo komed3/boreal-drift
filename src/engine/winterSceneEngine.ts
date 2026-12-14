@@ -50,6 +50,21 @@ export class WinterSceneEngine {
   private readonly handleContextLostBound: ( event: Event ) => void;
   private readonly handleContextRestoredBound: () => void;
 
+  private readonly tickBound = () : void => {
+    if ( this.disposed ) return;
+
+    const now = performance.now();
+    const deltaSeconds = this.lastTimestampMs > 0 ? ( now - this.lastTimestampMs ) / 1000 : 0.016;
+    this.lastTimestampMs = now;
+
+    if ( ! this.contextLost ) {
+      this.stepSimulation( Math.min( Math.max( deltaSeconds, 0.001 ), 0.15 ) );
+      this.renderer.render( this.scene, this.camera );
+    }
+
+    this.scheduleNextFrame();
+  };
+
   private scheduleNextFrame () : void {
     if ( this.disposed ) return;
 

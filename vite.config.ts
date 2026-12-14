@@ -5,6 +5,7 @@ import { defineConfig } from 'vite';
 
 
 export default defineConfig( () => ( {
+  base: '/boreal-drift/',
   plugins: [ react(), tailwindcss() ],
   resolve: { alias: { '@': path.resolve( import.meta.dirname, '.' ) } }
 } ) );

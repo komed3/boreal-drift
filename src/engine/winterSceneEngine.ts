@@ -124,4 +124,12 @@ export class WinterSceneEngine {
     this.cameraController.resetToSeed( this.seedContext );
     this.chunkManager.setSeed( this.seedContext, this.cameraController.getTravelZ() );
   }
+
+  public setPointer ( pointer: NormalizedPointer ) : void {
+    this.cameraController.setPointer( pointer );
+  }
+
+  public getCurrentCyclePhase () : number {
+    return ( INITIAL_CYCLE_PHASE + this.elapsedSeconds * CYCLE_SPEED_PER_SECOND ) % 1;
+  }
 }

@@ -4,12 +4,12 @@ import { AuroraBorealisLayer } from '@/src/atmosphere/auroraBorealis';
 import { evaluateDayNightCycle } from '@/src/atmosphere/dayNightCycle';
 import { SkyAndStarsLayer } from '@/src/atmosphere/skyAndStars';
 import { SnowfallParticles } from '@/src/atmosphere/snowfallParticles';
-import { createSeedContext } from '@/src/math/prng';
-import type { CelestialPalette, NormalizedPointer, SeedContext, ForestAssetLibrary } from '@/src/shared/types';
-import { ForestChunkManager } from '@/src/world/forestChunkManager';
-import { createForestAssetLibrary } from '@/src/world/treeModels';
 import { CameraGlideController } from '@/src/engine/cameraGlideController';
 import { createWinterRenderer, scheduleAfterSoftwareDraw } from '@/src/engine/webglCapabilities';
+import { createSeedContext } from '@/src/math/prng';
+import type { CelestialPalette, ForestAssetLibrary, NormalizedPointer, SeedContext } from '@/src/shared/types';
+import { ForestChunkManager } from '@/src/world/forestChunkManager';
+import { createForestAssetLibrary } from '@/src/world/treeModels';
 
 
 // Start near midnight-aurora twilight (phase 0.92) so northern lights greet the viewer first
@@ -131,6 +131,15 @@ export class WinterSceneEngine {
     this.renderer.setSize( width, height );
     this.skyLayer.setPixelRatio( pixelRatio );
     this.snowfall.setPixelRatio( pixelRatio );
+  }
+
+  private handleContextLost ( event: Event ) : void {
+    event.preventDefault();
+    this.contextLost = true;
+  }
+
+  private handleContextRestored () : void {
+    this.contextLost = false;
   }
 
   public constructor ( private readonly container: HTMLElement, initialSeed: string ) {

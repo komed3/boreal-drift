@@ -50,7 +50,7 @@ export function WinterViewport ( { seed }: WinterViewportProps ) {
     <div
       ref= { containerRef }
       data-testid= 'winter-viewport'
-      className= 'fixed inset-0 size-full overflow-hidden'
+      className= 'fixed inset-0 size-full overflow-hidden cursor-none'
     />
   );
 }

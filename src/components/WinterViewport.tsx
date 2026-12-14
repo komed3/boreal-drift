@@ -42,4 +42,6 @@ export function WinterViewport ( { seed }: WinterViewportProps ) {
       engineRef.current = null;
     };
   }, [] );
+
+  useEffect( () => { if ( engineRef.current ) engineRef.current.setSeed( seed ) }, [ seed ] );
 }

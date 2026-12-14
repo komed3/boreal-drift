@@ -159,4 +159,16 @@ export class SkyAndStarsLayer {
     this.starMaterial.uniforms.uTime.value = elapsedSeconds;
     this.starMaterial.uniforms.uStarStrength.value = starStrength;
   }
+
+  public setPixelRatio ( pixelRatio: number ) : void {
+    this.starMaterial.uniforms.uPixelRatio.value = pixelRatio;
+  }
+
+  public dispose () : void {
+    this.skyGeometry.dispose();
+    this.skyMaterial.dispose();
+    this.starGeometry.dispose();
+    this.starMaterial.dispose();
+    this.rootGroup.removeFromParent();
+  }
 }

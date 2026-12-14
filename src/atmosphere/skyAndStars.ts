@@ -85,4 +85,31 @@ export class SkyAndStarsLayer {
   private readonly skyMaterial: THREE.ShaderMaterial;
   private readonly starGeometry: THREE.BufferGeometry;
   private readonly starMaterial: THREE.ShaderMaterial;
+
+  private buildStarGeometry ( count: number ) : THREE.BufferGeometry {
+    const rng = createMulberry32( 48271 );
+    const positions = new Float32Array( count * 3 ), sizes = new Float32Array( count );
+    const phases = new Float32Array( count ), radius = 340;
+
+    for ( let i = 0; i < count; i += 1 ) {
+      const theta = rng() * Math.PI * 2;
+      // Bias stars above the horizon (y >= 0.08)
+      const sinPhi = 0.08 + rng() * 0.92;
+      const cosPhi = Math.sqrt( Math.max( 0, 1 - sinPhi * sinPhi ) );
+
+      positions[ i * 3 ] = Math.cos( theta ) * cosPhi * radius;
+      positions[ i * 3 + 1 ] = sinPhi * radius;
+      positions[ i * 3 + 2 ] = Math.sin( theta ) * cosPhi * radius;
+
+      sizes[ i ] = 1.4 + Math.pow( rng(), 2.2 ) * 2.8;
+      phases[ i ] = rng() * Math.PI * 2;
+    }
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute( 'position', new THREE.BufferAttribute( positions, 3 ) );
+    geometry.setAttribute( 'aSize', new THREE.BufferAttribute( sizes, 1 ) );
+    geometry.setAttribute( 'aPhase', new THREE.BufferAttribute( phases, 1 ) );
+
+    return geometry;
+  }
 }

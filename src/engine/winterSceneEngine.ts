@@ -72,6 +72,26 @@ export class WinterSceneEngine {
     else this.rafId = requestAnimationFrame( this.tickBound );
   }
 
+  private stepSimulation ( deltaSeconds: number ) : void {
+    this.elapsedSeconds += deltaSeconds;
+
+    // 1. Update camera drift & smooth pointer gaze
+    this.cameraController.update( this.camera, this.seedContext, deltaSeconds );
+
+    // 2. Stream terrain & forest chunks seamlessly ahead of the camera
+    this.chunkManager.update( this.camera.position.z );
+
+    // 3. Evaluate continuous day-night cycle colors and celestial vectors
+    const phase = this.getCurrentCyclePhase();
+    const palette = evaluateDayNightCycle( phase );
+    this.applyAtmosphereAndLighting( palette );
+
+    // 4. Update sky dome, northern lights, and swirling snowfall
+    this.skyLayer.update( this.camera.position, palette, this.elapsedSeconds );
+    this.auroraLayer.update( this.camera.position, palette, this.elapsedSeconds );
+    this.snowfall.update( this.camera.position, palette, this.elapsedSeconds );
+  }
+
   public constructor ( private readonly container: HTMLElement, initialSeed: string ) {
     this.seedContext = createSeedContext( initialSeed );
     this.scene = new THREE.Scene();

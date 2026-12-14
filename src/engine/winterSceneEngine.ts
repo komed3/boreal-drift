@@ -117,6 +117,22 @@ export class WinterSceneEngine {
     this.rimLight.position.set( focusX - 20, 26, focusZ - 45 );
   }
 
+  private handleResize () : void {
+    if ( this.disposed ) return;
+
+    const width = this.container.clientWidth || window.innerWidth;
+    const height = this.container.clientHeight || window.innerHeight;
+    const pixelRatio = this.isSoftwareGl ? 1 : Math.min( window.devicePixelRatio || 1, 2 );
+
+    this.camera.aspect = width / Math.max( 1, height );
+    this.camera.updateProjectionMatrix();
+
+    this.renderer.setPixelRatio( pixelRatio );
+    this.renderer.setSize( width, height );
+    this.skyLayer.setPixelRatio( pixelRatio );
+    this.snowfall.setPixelRatio( pixelRatio );
+  }
+
   public constructor ( private readonly container: HTMLElement, initialSeed: string ) {
     this.seedContext = createSeedContext( initialSeed );
     this.scene = new THREE.Scene();

@@ -92,6 +92,31 @@ export class WinterSceneEngine {
     this.snowfall.update( this.camera.position, palette, this.elapsedSeconds );
   }
 
+  private applyAtmosphereAndLighting ( palette: CelestialPalette ) : void {
+    this.fog.color.setRGB( palette.fogColor.r, palette.fogColor.g, palette.fogColor.b );
+    this.fog.density = palette.fogDensity;
+
+    // Keep shadow-casting directional light centered over the region just ahead of the camera
+    const focusZ = this.camera.position.z - 28, focusX = this.camera.position.x;
+    const [ lx, ly, lz ] = palette.keyLightDirection;
+
+    this.keyLight.position.set( focusX + lx * 64, ly * 64 + 12, focusZ + lz * 64 );
+    this.keyLight.target.position.set( focusX, 0, focusZ );
+    this.keyLight.target.updateMatrixWorld();
+
+    this.keyLight.color.setRGB( palette.keyLightColor.r, palette.keyLightColor.g, palette.keyLightColor.b );
+    this.keyLight.intensity = palette.keyLightIntensity;
+
+    this.hemiLight.color.setRGB( palette.hemiSkyColor.r, palette.hemiSkyColor.g, palette.hemiSkyColor.b );
+    this.hemiLight.groundColor.setRGB( palette.hemiGroundColor.r, palette.hemiGroundColor.g, palette.hemiGroundColor.b );
+    this.hemiLight.intensity = palette.hemiIntensity;
+    this.scene.environmentIntensity = palette.environmentIntensity;
+
+    // Subtle aurora bounce rim-light tint on pine snow caps during night hours
+    this.rimLight.intensity = 0.16 + palette.auroraStrength * 0.42;
+    this.rimLight.position.set( focusX - 20, 26, focusZ - 45 );
+  }
+
   public constructor ( private readonly container: HTMLElement, initialSeed: string ) {
     this.seedContext = createSeedContext( initialSeed );
     this.scene = new THREE.Scene();

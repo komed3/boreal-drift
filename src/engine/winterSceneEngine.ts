@@ -49,4 +49,70 @@ export class WinterSceneEngine {
   private readonly handleResizeBound: () => void;
   private readonly handleContextLostBound: ( event: Event ) => void;
   private readonly handleContextRestoredBound: () => void;
+
+  public constructor ( private readonly container: HTMLElement, initialSeed: string ) {
+    this.seedContext = createSeedContext( initialSeed );
+    this.scene = new THREE.Scene();
+
+    const width = container.clientWidth || window.innerWidth;
+    const height = container.clientHeight || window.innerHeight;
+    this.camera = new THREE.PerspectiveCamera( 56, width / height, 0.2, 460 );
+
+    const bundle = createWinterRenderer( container, this.scene );
+    this.renderer = bundle.renderer;
+    this.isSoftwareGl = bundle.isSoftwareGl;
+    container.appendChild( this.renderer.domElement );
+
+    // Atmospheric fog matched continuously to the sky horizon color
+    this.fog = new THREE.FogExp2( 0x0b1527, 0.0105 );
+    this.scene.fog = this.fog;
+
+    // 3-point outdoor lighting rig (single shadow-casting key + cool hemisphere fill + subtle rim)
+    this.keyLight = new THREE.DirectionalLight( 0x8fb2ff, 0.75 );
+    this.keyLight.castShadow = !this.isSoftwareGl;
+    this.keyLight.shadow.mapSize.width = 1024;
+    this.keyLight.shadow.mapSize.height = 1024;
+    this.keyLight.shadow.camera.near = 2;
+    this.keyLight.shadow.camera.far = 140;
+    const shadowBound = 52;
+    this.keyLight.shadow.camera.left = -shadowBound;
+    this.keyLight.shadow.camera.right = shadowBound;
+    this.keyLight.shadow.camera.top = shadowBound;
+    this.keyLight.shadow.camera.bottom = -shadowBound;
+    this.keyLight.shadow.bias = -0.0005;
+    this.keyLight.shadow.normalBias = 0.025;
+    this.scene.add( this.keyLight );
+    this.scene.add( this.keyLight.target );
+
+    this.hemiLight = new THREE.HemisphereLight( 0x2c4b78, 0x101828, 0.78 );
+    this.scene.add( this.hemiLight );
+
+    this.rimLight = new THREE.DirectionalLight( 0x3b8f7e, 0.32 );
+    this.rimLight.position.set( -18, 22, -45 );
+    this.scene.add( this.rimLight );
+
+    // World and atmospheric layers
+    this.forestAssets = createForestAssetLibrary();
+    this.chunkManager = new ForestChunkManager( this.scene, this.forestAssets, this.seedContext, bundle.maxAnisotropy );
+    this.skyLayer = new SkyAndStarsLayer( this.scene, bundle.pixelRatio );
+    this.auroraLayer = new AuroraBorealisLayer( this.scene );
+    this.snowfall = new SnowfallParticles( this.scene, bundle.pixelRatio );
+    this.cameraController = new CameraGlideController( this.seedContext );
+
+    // Pre-warm GPU shader programs on hardware WebGL
+    if ( ! this.isSoftwareGl ) this.renderer.compile( this.scene, this.camera );
+
+    this.handleResizeBound = this.handleResize.bind( this );
+    this.handleContextLostBound = this.handleContextLost.bind( this );
+    this.handleContextRestoredBound = this.handleContextRestored.bind( this );
+
+    window.addEventListener( 'resize', this.handleResizeBound );
+    this.renderer.domElement.addEventListener( 'webglcontextlost', this.handleContextLostBound );
+    this.renderer.domElement.addEventListener( 'webglcontextrestored', this.handleContextRestoredBound );
+
+    // Render first frame immediately before scheduling loop
+    this.stepSimulation( 0.016 );
+    this.renderer.render( this.scene, this.camera );
+    this.scheduleNextFrame();
+  }
 }

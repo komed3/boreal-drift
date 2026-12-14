@@ -44,4 +44,13 @@ export function WinterViewport ( { seed }: WinterViewportProps ) {
   }, [] );
 
   useEffect( () => { if ( engineRef.current ) engineRef.current.setSeed( seed ) }, [ seed ] );
+
+
+  return (
+    <div
+      ref= { containerRef }
+      data-testid= 'winter-viewport'
+      className= 'fixed inset-0 size-full overflow-hidden'
+    />
+  );
 }

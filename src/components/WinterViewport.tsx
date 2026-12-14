@@ -16,4 +16,30 @@ export function WinterViewport ( { seed }: WinterViewportProps ) {
   const containerRef = useRef< HTMLDivElement | null >( null );
   const engineRef = useRef< WinterSceneEngine | null >( null );
   const initialSeedRef = useRef< string >( seed );
+
+
+  useEffect( () => {
+    const container = containerRef.current;
+    if ( ! container ) return undefined;
+
+    const engine = new WinterSceneEngine( container, initialSeedRef.current );
+    engineRef.current = engine;
+
+    const handlePointerMove = ( e: PointerEvent ): void => {
+      const width = window.innerWidth || 1, height = window.innerHeight || 1;
+      const normX = ( e.clientX / width ) * 2 - 1, normY = ( e.clientY / height ) * 2 - 1;
+      engine.setPointer( { x: normX, y: normY } );
+    };
+
+    const handlePointerLeave = (): void => engine.setPointer( { x: 0, y: 0 } );
+    window.addEventListener( 'pointermove', handlePointerMove, { passive: true } );
+    document.addEventListener( 'pointerleave', handlePointerLeave );
+
+    return (): void => {
+      window.removeEventListener( 'pointermove', handlePointerMove );
+      document.removeEventListener( 'pointerleave', handlePointerLeave );
+      engine.dispose();
+      engineRef.current = null;
+    };
+  }, [] );
 }

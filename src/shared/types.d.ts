@@ -112,3 +112,21 @@ export interface RibbonEntry {
   readonly material: THREE.ShaderMaterial;
   readonly baseOffset: THREE.Vector3;
 }
+
+export interface KeyframeStop {
+  readonly phase: number;
+  readonly skyZenith: RgbTuple;
+  readonly skyHorizon: RgbTuple;
+  readonly fog: RgbTuple;
+  readonly fogDensity: number;
+  readonly keyLight: RgbTuple;
+  readonly keyIntensity: number;
+  readonly hemiSky: RgbTuple;
+  readonly hemiGround: RgbTuple;
+  readonly hemiIntensity: number;
+  readonly environmentIntensity: number;
+  readonly celestialGlow: RgbTuple;
+  readonly auroraStrength: number;
+  readonly starStrength: number;
+  readonly snowBrightness: number;
+}

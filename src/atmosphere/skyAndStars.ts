@@ -112,4 +112,37 @@ export class SkyAndStarsLayer {
 
     return geometry;
   }
+
+  public constructor ( scene: THREE.Scene, pixelRatio: number ) {
+    this.skyGeometry = new THREE.SphereGeometry( 380, 32, 20 );
+    this.skyMaterial = new THREE.ShaderMaterial( {
+      side: THREE.BackSide, depthWrite: false, fog: false,
+      vertexShader: SKY_VERTEX_SHADER, fragmentShader: SKY_FRAGMENT_SHADER,
+      uniforms: {
+        uZenithColor: { value: new THREE.Color( 0x050d20 ) },
+        uHorizonColor: { value: new THREE.Color( 0x12223d ) },
+        uCelestialDir: { value: new THREE.Vector3( 0.2, 0.4, -0.8 ) },
+        uCelestialGlowColor: { value: new THREE.Color( 0x9fc4ff ) },
+        uStarStrength: { value: 1.0 }
+      }
+    } );
+
+    const skyMesh = new THREE.Mesh( this.skyGeometry, this.skyMaterial );
+    skyMesh.renderOrder = -2;
+    this.rootGroup.add( skyMesh );
+
+    this.starGeometry = this.buildStarGeometry( 650 );
+    this.starMaterial = new THREE.ShaderMaterial( {
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+      uniforms: { uTime: { value: 0 }, uStarStrength: { value: 1.0 }, uPixelRatio: { value: pixelRatio } },
+      vertexShader: STAR_VERTEX_SHADER, fragmentShader: STAR_FRAGMENT_SHADER
+    } );
+
+    const starPoints = new THREE.Points( this.starGeometry, this.starMaterial );
+    starPoints.renderOrder = -1;
+    starPoints.frustumCulled = false;
+    this.rootGroup.add( starPoints );
+
+    scene.add( this.rootGroup );
+  }
 }

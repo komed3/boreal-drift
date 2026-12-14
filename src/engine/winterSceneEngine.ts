@@ -115,4 +115,13 @@ export class WinterSceneEngine {
     this.renderer.render( this.scene, this.camera );
     this.scheduleNextFrame();
   }
+
+  public setSeed ( nextSeedString: string ) : void {
+    const nextSeed = createSeedContext( nextSeedString );
+    if ( nextSeed.numericSeed === this.seedContext.numericSeed && nextSeed.rawSeed === this.seedContext.rawSeed ) return;
+
+    this.seedContext = nextSeed;
+    this.cameraController.resetToSeed( this.seedContext );
+    this.chunkManager.setSeed( this.seedContext, this.cameraController.getTravelZ() );
+  }
 }

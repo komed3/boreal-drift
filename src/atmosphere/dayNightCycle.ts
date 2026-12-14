@@ -128,3 +128,10 @@ const CYCLE_STOPS: readonly KeyframeStop[] = [
     snowBrightness: 0.56
   }
 ];
+
+
+const lerp = ( a: number, b: number, t: number ) : number => a + ( b - a ) * t;
+
+const lerpRgb = ( a: RgbTuple, b: RgbTuple, t: number ) : RgbTuple => ( {
+  r: lerp( a.r, b.r, t ), g: lerp( a.g, b.g, t ), b: lerp( a.b, b.b, t )
+} );

@@ -132,4 +132,24 @@ export class WinterSceneEngine {
   public getCurrentCyclePhase () : number {
     return ( INITIAL_CYCLE_PHASE + this.elapsedSeconds * CYCLE_SPEED_PER_SECOND ) % 1;
   }
+
+  public dispose () : void {
+    this.disposed = true;
+    cancelAnimationFrame( this.rafId );
+    clearTimeout( this.timerId );
+
+    window.removeEventListener( 'resize', this.handleResizeBound );
+    this.renderer.domElement.removeEventListener( 'webglcontextlost', this.handleContextLostBound );
+    this.renderer.domElement.removeEventListener( 'webglcontextrestored', this.handleContextRestoredBound );
+
+    this.chunkManager.dispose();
+    this.forestAssets.dispose();
+    this.skyLayer.dispose();
+    this.auroraLayer.dispose();
+    this.snowfall.dispose();
+
+    if ( this.scene.environment ) this.scene.environment.dispose();
+    this.renderer.dispose();
+    this.renderer.domElement.remove();
+  }
 }

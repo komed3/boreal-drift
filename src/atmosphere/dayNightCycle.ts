@@ -1,4 +1,4 @@
-import { KeyframeStop, CelestialPalette, RgbTuple } from '@/src/shared/types';
+import { CelestialPalette, KeyframeStop, RgbTuple } from '@/src/shared/types';
 
 
 const CYCLE_STOPS: readonly KeyframeStop[] = [
@@ -135,3 +135,58 @@ const lerp = ( a: number, b: number, t: number ) : number => a + ( b - a ) * t;
 const lerpRgb = ( a: RgbTuple, b: RgbTuple, t: number ) : RgbTuple => ( {
   r: lerp( a.r, b.r, t ), g: lerp( a.g, b.g, t ), b: lerp( a.b, b.b, t )
 } );
+
+
+/**
+ * Evaluates the atmospheric palette, celestial light direction, and aurora/star visibility
+ * for any normalized day-night cycle phase in [0, 1).
+ */
+export function evaluateDayNightCycle ( rawPhase: number ) : CelestialPalette {
+  const phase = ( ( rawPhase % 1 ) + 1 ) % 1;
+  let prevStop = CYCLE_STOPS[ 0 ];
+  let nextStop = CYCLE_STOPS[ CYCLE_STOPS.length - 1 ];
+
+  for ( let i = 0; i < CYCLE_STOPS.length - 1; i += 1 ) {
+    const current = CYCLE_STOPS[ i ], following = CYCLE_STOPS[ i + 1 ];
+
+    if ( phase >= current.phase && phase <= following.phase ) {
+      prevStop = current, nextStop = following;
+      break;
+    }
+  }
+
+  const span = Math.max( 0.0001, nextStop.phase - prevStop.phase );
+  const localT = ( phase - prevStop.phase ) / span;
+  const smoothT = localT * localT * ( 3 - 2 * localT );
+
+  // Compute solar elevation (-PI/2 at midnight, +PI/2 at noon) and low-angle arctic arc
+  const sunAngle = ( phase - 0.25 ) * Math.PI * 2;
+  const sunElevation = Math.sin( sunAngle );
+
+  // Switch active directional shadow/key caster smoothly between sun (day) and moon (night)
+  const isDay = sunElevation >= -0.08;
+  const arcAngle = isDay ? sunAngle : sunAngle + Math.PI;
+  const dirX = Math.cos( arcAngle ) * 0.62;
+  const dirY = Math.max( 0.18, Math.abs( Math.sin( arcAngle ) ) * 0.72 + 0.14 );
+  const dirZ = -0.58;
+  const len = Math.sqrt( dirX * dirX + dirY * dirY + dirZ * dirZ );
+
+  return {
+    phase, sunElevation,
+    keyLightDirection: [ dirX / len, dirY / len, dirZ / len ],
+    keyLightColor: lerpRgb( prevStop.keyLight, nextStop.keyLight, smoothT ),
+    keyLightIntensity: lerp( prevStop.keyIntensity, nextStop.keyIntensity, smoothT ),
+    hemiSkyColor: lerpRgb( prevStop.hemiSky, nextStop.hemiSky, smoothT ),
+    hemiGroundColor: lerpRgb( prevStop.hemiGround, nextStop.hemiGround, smoothT ),
+    hemiIntensity: lerp( prevStop.hemiIntensity, nextStop.hemiIntensity, smoothT ),
+    environmentIntensity: lerp( prevStop.environmentIntensity, nextStop.environmentIntensity, smoothT ),
+    skyZenithColor: lerpRgb( prevStop.skyZenith, nextStop.skyZenith, smoothT ),
+    skyHorizonColor: lerpRgb( prevStop.skyHorizon, nextStop.skyHorizon, smoothT ),
+    fogColor: lerpRgb( prevStop.fog, nextStop.fog, smoothT ),
+    fogDensity: lerp( prevStop.fogDensity, nextStop.fogDensity, smoothT ),
+    auroraStrength: lerp( prevStop.auroraStrength, nextStop.auroraStrength, smoothT ),
+    starStrength: lerp( prevStop.starStrength, nextStop.starStrength, smoothT ),
+    snowBrightness: lerp( prevStop.snowBrightness, nextStop.snowBrightness, smoothT ),
+    celestialGlowColor: lerpRgb( prevStop.celestialGlow, nextStop.celestialGlow, smoothT )
+  };
+}

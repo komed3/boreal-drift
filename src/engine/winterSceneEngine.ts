@@ -10,3 +10,9 @@ import { ForestChunkManager } from '@/src/world/forestChunkManager';
 import { createForestAssetLibrary } from '@/src/world/treeModels';
 import { CameraGlideController } from '@/src/engine/cameraGlideController';
 import { createWinterRenderer, scheduleAfterSoftwareDraw } from '@/src/engine/webglCapabilities';
+
+
+// Start near midnight-aurora twilight (phase 0.92) so northern lights greet the viewer first
+const INITIAL_CYCLE_PHASE = 0.92;
+// One full meditative day-night cycle completes every ~125 seconds
+const CYCLE_SPEED_PER_SECOND = 1 / 125;

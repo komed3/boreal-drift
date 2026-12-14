@@ -50,6 +50,13 @@ export class WinterSceneEngine {
   private readonly handleContextLostBound: ( event: Event ) => void;
   private readonly handleContextRestoredBound: () => void;
 
+  private scheduleNextFrame () : void {
+    if ( this.disposed ) return;
+
+    if ( this.isSoftwareGl ) scheduleAfterSoftwareDraw( this.renderer, this.tickBound, id => this.timerId = id );
+    else this.rafId = requestAnimationFrame( this.tickBound );
+  }
+
   public constructor ( private readonly container: HTMLElement, initialSeed: string ) {
     this.seedContext = createSeedContext( initialSeed );
     this.scene = new THREE.Scene();
